@@ -2,18 +2,415 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>FinTrack - Test</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="FinTrack"/>
+  <meta name="theme-color" content="#4FFFB0"/>
+  <title>FinTrack</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
   <style>
-    body { background: #0F1117; color: #4FFFB0; font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; flex-direction: column; gap: 16px; }
-    h1 { font-size: 2rem; }
-    p { color: #8892B0; }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:#0F1117;font-family:'Outfit',sans-serif;color:#E6EDF3;min-height:100vh;}
+    input,select,button{font-family:'Outfit',sans-serif;}
+    .screen{display:none;padding:20px 16px 100px;}
+    .screen.active{display:block;}
+    .header{background:#181C27;border-bottom:1px solid #2A3050;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;}
+    .logo{font-weight:900;font-size:20px;color:#4FFFB0;letter-spacing:-0.5px;}
+    .sub{font-size:11px;color:#8892B0;letter-spacing:0.5px;}
+    .badge-alert{background:#FF5C5C;color:#fff;border-radius:99px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;}
+    .nav{position:fixed;bottom:0;left:0;right:0;background:#181C27;border-top:1px solid #2A3050;display:flex;padding:8px 0 12px;}
+    .nav button{flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:#8892B0;padding:6px 0;font-family:'Outfit',sans-serif;}
+    .nav button.active{color:#4FFFB0;}
+    .nav button span{font-size:10px;font-weight:600;}
+    .nav button.active span{font-weight:800;}
+    .card{background:#1E2335;border:1px solid #2A3050;border-radius:14px;padding:16px;margin-bottom:10px;}
+    .card-lg{background:#1E2335;border:1px solid #2A3050;border-radius:16px;padding:20px;margin-bottom:14px;}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+    .kpi{background:#1E2335;border:1px solid #2A3050;border-radius:14px;padding:18px;}
+    .kpi-label{font-size:11px;color:#8892B0;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+    .kpi-value{font-size:20px;font-weight:800;font-family:monospace;}
+    .mini-box{background:#0F1117;border-radius:10px;padding:10px 12px;}
+    .mini-label{font-size:10px;color:#8892B0;font-weight:700;text-transform:uppercase;}
+    .mini-value{font-weight:800;font-size:14px;margin-top:4px;font-family:monospace;}
+    .section-title{font-size:13px;color:#8892B0;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;margin-top:8px;}
+    .bar-bg{height:5px;background:#2A3050;border-radius:99px;overflow:hidden;margin-bottom:8px;}
+    .bar-fill{height:100%;border-radius:99px;}
+    .bar-bg6{height:6px;background:#2A3050;border-radius:99px;overflow:hidden;}
+    .alert-box{background:#1E2335;border:1px solid #FFB34744;border-radius:14px;padding:16px;margin-bottom:10px;}
+    .alert-row{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;font-size:13px;margin-bottom:4px;}
+    .info-box{background:#1A4A38;border:1px solid #4FFFB033;border-radius:12px;padding:14px;display:flex;gap:8px;color:#4FFFB0;font-size:13px;}
+    .row-flex{display:flex;justify-content:space-between;align-items:center;}
+    .row-flex-start{display:flex;justify-content:space-between;align-items:flex-start;}
+    .badge{border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;}
+    .badge-wrap{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+    .prog-row{display:flex;justify-content:space-between;font-size:11px;color:#8892B0;margin-bottom:5px;}
+    .chip-row{display:flex;gap:12px;align-items:center;margin-top:8px;flex-wrap:wrap;}
+    .chip{display:flex;align-items:center;gap:4px;font-size:12px;}
+    .btn{padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px;font-size:14px;border:none;font-family:'Outfit',sans-serif;}
+    .btn-primary{background:#4FFFB0;color:#0A1A10;}
+    .btn-danger{background:transparent;color:#FF5C5C;border:1.5px solid #FF5C5C;}
+    .btn-ghost{background:transparent;color:#8892B0;border:1.5px solid #2A3050;}
+    .btn-sm{padding:5px 8px;border-radius:8px;}
+    .btn-group{display:flex;gap:8px;}
+    .form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+    .form-label{font-size:12px;color:#8892B0;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;}
+    .form-input{background:#0F1117;border:1.5px solid #2A3050;border-radius:10px;padding:10px 14px;color:#E6EDF3;font-size:14px;outline:none;width:100%;font-family:'Outfit',sans-serif;}
+    .form-input:focus{border-color:#4FFFB0;}
+    .form-select{background:#0F1117;border:1.5px solid #2A3050;border-radius:10px;padding:10px 14px;color:#E6EDF3;font-size:14px;outline:none;width:100%;font-family:'Outfit',sans-serif;}
+    .modal-overlay{position:fixed;inset:0;background:#000A;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;}
+    .modal-box{background:#1E2335;border:1px solid #2A3050;border-radius:18px;padding:28px;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px #000A;}
+    .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;}
+    .modal-title{margin:0;color:#E6EDF3;font-size:20px;font-weight:800;}
+    .hidden{display:none!important;}
+    .page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+    .page-title{margin:0;color:#E6EDF3;font-size:20px;font-weight:800;}
+    .empty{color:#8892B0;text-align:center;padding:40px;}
+    .meta-row{display:flex;gap:14px;margin-top:10px;flex-wrap:wrap;}
+    .meta{font-size:12px;color:#8892B0;}
+    .gasto-row{display:flex;justify-content:space-between;align-items:flex-start;}
+    .gasto-left{flex:1;}
+    .gasto-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+    svg{flex-shrink:0;}
   </style>
 </head>
 <body>
-  <h1>✅ FinTrack</h1>
-  <p>Deploy funcionando correctamente</p>
-  <p id="t"></p>
-  <script>document.getElementById("t").textContent = new Date().toLocaleString("es-CO");</script>
+
+<div class="header">
+  <div>
+    <div class="logo">FinTrack</div>
+    <div class="sub">TUS FINANZAS, BAJO CONTROL</div>
+  </div>
+  <div class="badge-alert hidden" id="alertBadge">0</div>
+</div>
+
+<!-- SCREENS -->
+<div class="screen active" id="screen-dashboard"></div>
+<div class="screen" id="screen-productos"></div>
+<div class="screen" id="screen-gastos"></div>
+<div class="screen" id="screen-simulador"></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="active" onclick="goTab('dashboard',this)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span>Inicio</span>
+  </button>
+  <button onclick="goTab('productos',this)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+    <span>Productos</span>
+  </button>
+  <button onclick="goTab('gastos',this)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3" cy="6" r="1.5" fill="currentColor"/><circle cx="3" cy="12" r="1.5" fill="currentColor"/><circle cx="3" cy="18" r="1.5" fill="currentColor"/></svg>
+    <span>Gastos</span>
+  </button>
+  <button onclick="goTab('simulador',this)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    <span>Simular</span>
+  </button>
+</nav>
+
+<!-- MODAL PRODUCTO -->
+<div class="modal-overlay hidden" id="modalProd">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modalProdTitle">Nuevo Producto</h2>
+      <button class="btn btn-ghost btn-sm" onclick="closeModalProd()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="grid2"><div class="form-group"><label class="form-label">Nombre</label><input class="form-input" id="fp-nombre" placeholder="Visa Oro"/></div><div class="form-group"><label class="form-label">Banco</label><input class="form-input" id="fp-banco" placeholder="Bancolombia"/></div></div>
+    <div class="form-group"><label class="form-label">Tipo</label><select class="form-select" id="fp-tipo" onchange="toggleTipoFields()"><option>Tarjeta de Crédito</option><option>Crédito Libre Inversión</option></select></div>
+    <div class="grid2"><div class="form-group"><label class="form-label">Saldo actual ($)</label><input class="form-input" id="fp-saldo" type="number" placeholder="3200000"/></div><div class="form-group"><label class="form-label">Tasa mensual (%)</label><input class="form-input" id="fp-tasa" type="number" step="0.1" placeholder="2.2"/></div></div>
+    <div id="campo-cupo" class="form-group"><label class="form-label">Cupo total ($)</label><input class="form-input" id="fp-cupo" type="number" placeholder="8000000"/></div>
+    <div id="campo-cli" class="hidden grid2"><div class="form-group"><label class="form-label">N° cuotas totales</label><input class="form-input" id="fp-cuotas" type="number" placeholder="48"/></div><div class="form-group"><label class="form-label">Cuota mensual ($)</label><input class="form-input" id="fp-cuotames" type="number" placeholder="350000"/></div></div>
+    <div class="grid2"><div class="form-group"><label class="form-label">Día de corte</label><input class="form-input" id="fp-corte" type="number" min="1" max="31" placeholder="15"/></div><div class="form-group"><label class="form-label">Día de pago</label><input class="form-input" id="fp-pago" type="number" min="1" max="31" placeholder="25"/></div></div>
+    <div class="btn-group" style="margin-top:8px">
+      <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="saveProd()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Guardar
+      </button>
+      <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="closeModalProd()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL GASTO -->
+<div class="modal-overlay hidden" id="modalGasto">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modalGastoTitle">Nuevo Gasto</h2>
+      <button class="btn btn-ghost btn-sm" onclick="closeModalGasto()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="form-group"><label class="form-label">Descripción</label><input class="form-input" id="fg-desc" placeholder="Mercado, Netflix, Gasolina..."/></div>
+    <div class="grid2"><div class="form-group"><label class="form-label">Monto ($)</label><input class="form-input" id="fg-monto" type="number" placeholder="120000"/></div><div class="form-group"><label class="form-label">N° cuotas</label><input class="form-input" id="fg-cuotas" type="number" min="1" placeholder="1" value="1"/></div></div>
+    <div class="form-group"><label class="form-label">Producto financiero</label><select class="form-select" id="fg-prod"></select></div>
+    <div class="form-group"><label class="form-label">Categoría</label><select class="form-select" id="fg-cat"><option>Alimentación</option><option>Transporte</option><option>Salud</option><option>Educación</option><option>Entretenimiento</option><option>Hogar</option><option>Ropa</option><option>Tecnología</option><option>Viajes</option><option>Otro</option></select></div>
+    <div class="form-group"><label class="form-label">Fecha</label><input class="form-input" id="fg-fecha" type="date"/></div>
+    <div class="btn-group" style="margin-top:8px">
+      <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="saveGasto()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Guardar
+      </button>
+      <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="closeModalGasto()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const fmt = n => new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(n||0);
+const daysUntil = d => {
+  if(!d) return null;
+  const hoy = new Date(), t = new Date(hoy.getFullYear(), hoy.getMonth(), parseInt(d));
+  if(t < hoy) t.setMonth(t.getMonth()+1);
+  return Math.ceil((t - hoy) / 86400000);
+};
+
+// STATE
+let prods = JSON.parse(localStorage.getItem("ft_prods") || "null") || [
+  {id:1,nombre:"Visa Platino",banco:"Bancolombia",tipo:"Tarjeta de Crédito",saldo:3200000,cupoTotal:8000000,tasaMensual:2.2,fechaCorte:"15",fechaPago:"25",cuotas:"",cuotasMes:0},
+  {id:2,nombre:"Crédito Libre",banco:"Davivienda",tipo:"Crédito Libre Inversión",saldo:12000000,cupoTotal:"",tasaMensual:1.8,fechaCorte:"",fechaPago:"5",cuotas:48,cuotasMes:350000},
+  {id:3,nombre:"Mastercard Gold",banco:"BBVA",tipo:"Tarjeta de Crédito",saldo:1800000,cupoTotal:5000000,tasaMensual:2.5,fechaCorte:"20",fechaPago:"3",cuotas:"",cuotasMes:0},
+];
+let gastos = JSON.parse(localStorage.getItem("ft_gastos") || "null") || [
+  {id:1,descripcion:"Mercado",monto:280000,productoId:1,fecha:"2025-05-20",categoria:"Alimentación",cuotas:1},
+  {id:2,descripcion:"Netflix + Spotify",monto:65000,productoId:3,fecha:"2025-05-18",categoria:"Entretenimiento",cuotas:1},
+  {id:3,descripcion:"Cuota crédito",monto:350000,productoId:2,fecha:"2025-05-05",categoria:"Otro",cuotas:1},
+];
+let editProdId = null, editGastoId = null;
+
+const save = () => { localStorage.setItem("ft_prods", JSON.stringify(prods)); localStorage.setItem("ft_gastos", JSON.stringify(gastos)); };
+const getProd = id => prods.find(p => p.id === id || p.id === Number(id));
+
+// NAV
+let currentTab = "dashboard";
+function goTab(tab, btn) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+  document.getElementById("screen-" + tab).classList.add("active");
+  btn.classList.add("active");
+  currentTab = tab;
+  render();
+}
+
+// RENDER ENGINE
+function render() {
+  renderDashboard();
+  if(currentTab === "productos") renderProductos();
+  if(currentTab === "gastos") renderGastos();
+  if(currentTab === "simulador") renderSimulador();
+}
+
+function renderDashboard() {
+  const totalDeuda = prods.reduce((a,p) => a + Number(p.saldo||0), 0);
+  const pagoMes = prods.reduce((a,p) => a + Number(p.cuotasMes||0), 0);
+  const intMes = prods.reduce((a,p) => a + (Number(p.saldo||0) * Number(p.tasaMensual||0) / 100), 0);
+  const alertas = [];
+  prods.forEach(p => {
+    const dc = daysUntil(p.fechaCorte), dp = daysUntil(p.fechaPago);
+    if(dc !== null && dc <= 7) alertas.push({texto:`${p.nombre} — Corte en ${dc===0?"¡hoy!":dc+" días"}`, urgente: dc<=3});
+    if(dp !== null && dp <= 7) alertas.push({texto:`${p.nombre} — Pago en ${dp===0?"¡hoy!":dp+" días"}`, urgente: dp<=3});
+  });
+  const badge = document.getElementById("alertBadge");
+  if(alertas.length > 0){ badge.classList.remove("hidden"); badge.textContent = alertas.length; } else badge.classList.add("hidden");
+
+  const alertHTML = alertas.length > 0 ? `<div class="alert-box">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#FFB347;font-weight:700;font-size:14px">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> Alertas próximas
+    </div>
+    ${alertas.map(a=>`<div class="alert-row" style="background:${a.urgente?"#FF5C5C18":"#FFB34712"};color:${a.urgente?"#FF5C5C":"#FFB347"}">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>${a.texto}
+    </div>`).join("")}
+  </div>` : "";
+
+  const prodsHTML = prods.map(p => {
+    const pct = p.cupoTotal ? Math.round((Number(p.saldo)/Number(p.cupoTotal))*100) : null;
+    const barColor = pct > 80 ? "#FF5C5C" : pct > 60 ? "#FFB347" : "#4FFFB0";
+    return `<div class="card">
+      <div class="row-flex-start" style="margin-bottom:8px">
+        <div><div style="font-weight:800;color:#E6EDF3;font-size:15px">${p.nombre}</div><div style="color:#8892B0;font-size:12px;margin-top:2px">${p.banco} · ${p.tasaMensual}% MV</div></div>
+        <div style="text-align:right"><div style="font-weight:800;color:#FF5C5C;font-family:monospace">${fmt(p.saldo)}</div>${pct!==null?`<div style="font-size:11px;color:#8892B0">${pct}% usado</div>`:""}</div>
+      </div>
+      ${pct!==null?`<div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${barColor}"></div></div>`:""}
+      <div class="chip-row">
+        ${p.fechaCorte ? chipDays(daysUntil(p.fechaCorte),"Corte") : ""}
+        ${p.fechaPago ? chipDays(daysUntil(p.fechaPago),"Pago") : ""}
+        ${p.cuotasMes > 0 ? `<span style="font-size:12px;color:#4FFFB0">${fmt(p.cuotasMes)}/mes</span>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+
+  const gastosHTML = [...gastos].reverse().slice(0,5).map(g => {
+    const p = getProd(g.productoId);
+    return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <div><div style="font-weight:700;color:#E6EDF3;font-size:14px">${g.descripcion}</div><div style="font-size:12px;color:#8892B0;margin-top:2px">${p?p.nombre:"?"} · ${g.categoria}</div></div>
+      <div style="font-weight:800;color:#FFB347;font-family:monospace">${fmt(g.monto)}</div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("screen-dashboard").innerHTML = `
+    ${alertHTML}
+    <div class="grid2" style="margin-bottom:12px">
+      <div class="kpi"><div class="kpi-label">Deuda Total</div><div class="kpi-value" style="color:#FF5C5C">${fmt(totalDeuda)}</div></div>
+      <div class="kpi"><div class="kpi-label">Pago Este Mes</div><div class="kpi-value" style="color:#FFB347">${fmt(pagoMes)}</div></div>
+      <div class="kpi"><div class="kpi-label">Intereses/Mes</div><div class="kpi-value" style="color:#4FFFB0">${fmt(intMes)}</div></div>
+      <div class="kpi"><div class="kpi-label">Productos</div><div class="kpi-value" style="color:#A8B4CC">${prods.length}</div></div>
+    </div>
+    <div class="section-title">Tus Productos</div>${prodsHTML}
+    <div class="section-title">Últimos Gastos</div>${gastosHTML}
+  `;
+}
+
+function chipDays(days, label) {
+  if(days === null) return "";
+  const color = days <= 3 ? "#FF5C5C" : days <= 7 ? "#FFB347" : "#4FFFB0";
+  const txt = days === 0 ? "¡Hoy!" : days + "d";
+  return `<span class="chip" style="color:${color}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>${label}: ${txt}</span>`;
+}
+
+function renderProductos() {
+  const html = prods.length === 0 ? `<div class="empty">Sin productos. Agrega uno.</div>` :
+    prods.map(p => {
+      const interes = (Number(p.saldo) * Number(p.tasaMensual)) / 100;
+      const pct = p.cupoTotal ? Math.round((Number(p.saldo)/Number(p.cupoTotal))*100) : null;
+      const barColor = pct > 80 ? "#FF5C5C" : pct > 60 ? "#FFB347" : "#4FFFB0";
+      const badge = p.tipo === "Tarjeta de Crédito"
+        ? `<span class="badge" style="background:#4FFFB022;color:#4FFFB0;border:1px solid #4FFFB044">TC</span>`
+        : `<span class="badge" style="background:#FFB34722;color:#FFB347;border:1px solid #FFB34744">CLI</span>`;
+      return `<div class="card-lg">
+        <div class="row-flex-start" style="margin-bottom:14px">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span style="font-weight:800;color:#E6EDF3;font-size:16px">${p.nombre}</span>${badge}</div>
+            <div style="color:#8892B0;font-size:13px">${p.banco}</div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-ghost btn-sm" onclick="editProd(${p.id})"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+            <button class="btn btn-danger btn-sm" onclick="deleteProd(${p.id})"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>
+          </div>
+        </div>
+        <div class="grid3" style="margin-bottom:12px">
+          <div class="mini-box"><div class="mini-label">Saldo</div><div class="mini-value" style="color:#FF5C5C">${fmt(p.saldo)}</div></div>
+          <div class="mini-box"><div class="mini-label">Tasa MV</div><div class="mini-value" style="color:#8892B0">${p.tasaMensual}%</div></div>
+          <div class="mini-box"><div class="mini-label">Interés/mes</div><div class="mini-value" style="color:#FFB347">${fmt(interes)}</div></div>
+          ${p.cupoTotal?`<div class="mini-box"><div class="mini-label">Cupo total</div><div class="mini-value" style="color:#A8B4CC">${fmt(p.cupoTotal)}</div></div>`:""}
+          ${p.cuotas?`<div class="mini-box"><div class="mini-label">Cuotas</div><div class="mini-value" style="color:#A8B4CC">${p.cuotas}</div></div>`:""}
+          ${p.cuotasMes?`<div class="mini-box"><div class="mini-label">Cuota/mes</div><div class="mini-value" style="color:#4FFFB0">${fmt(p.cuotasMes)}</div></div>`:""}
+        </div>
+        ${pct!==null?`<div class="prog-row"><span>Uso del cupo</span><span>${pct}%</span></div><div class="bar-bg6"><div class="bar-fill" style="width:${pct}%;background:${barColor}"></div></div>`:""}
+        <div class="meta-row">
+          ${p.fechaCorte?`<div class="meta">Corte: día <strong style="color:#E6EDF3">${p.fechaCorte}</strong></div>`:""}
+          ${p.fechaPago?`<div class="meta">Pago: día <strong style="color:#E6EDF3">${p.fechaPago}</strong></div>`:""}
+        </div>
+      </div>`;
+    }).join("");
+
+  document.getElementById("screen-productos").innerHTML = `
+    <div class="page-header">
+      <h2 class="page-title">Mis Productos</h2>
+      <button class="btn btn-primary" onclick="openNewProd()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Agregar</button>
+    </div>${html}`;
+}
+
+function renderGastos() {
+  const html = gastos.length === 0 ? `<div class="empty">Sin gastos registrados.</div>` :
+    [...gastos].reverse().map(g => {
+      const p = getProd(g.productoId);
+      return `<div class="card">
+        <div class="gasto-row">
+          <div class="gasto-left">
+            <div style="font-weight:800;color:#E6EDF3;font-size:15px">${g.descripcion}</div>
+            <div class="badge-wrap">
+              <span class="badge" style="background:#8892B022;color:#8892B0;border:1px solid #8892B044">${g.categoria}</span>
+              ${p?`<span class="badge" style="background:#4FFFB022;color:#4FFFB0;border:1px solid #4FFFB044">${p.nombre}</span>`:""}
+              ${g.cuotas>1?`<span class="badge" style="background:#FFB34722;color:#FFB347;border:1px solid #FFB34744">${g.cuotas} cuotas</span>`:""}
+            </div>
+            ${g.fecha?`<div style="font-size:11px;color:#8892B0;margin-top:6px">${g.fecha}</div>`:""}
+          </div>
+          <div class="gasto-right">
+            <div style="font-weight:800;color:#FFB347;font-family:monospace;font-size:16px">${fmt(g.monto)}</div>
+            <div class="btn-group">
+              <button class="btn btn-ghost btn-sm" onclick="editGasto(${g.id})"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+              <button class="btn btn-danger btn-sm" onclick="deleteGasto(${g.id})"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+
+  document.getElementById("screen-gastos").innerHTML = `
+    <div class="page-header">
+      <h2 class="page-title">Gastos</h2>
+      <button class="btn btn-primary" onclick="openNewGasto()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Registrar</button>
+    </div>${html}`;
+}
+
+function renderSimulador() {
+  const opts = prods.map(p => `<option value="${p.id}">${p.nombre} — ${p.banco}</option>`).join("");
+  document.getElementById("screen-simulador").innerHTML = `
+    <h2 class="page-title" style="margin-bottom:20px">Simulador de Cuotas</h2>
+    <div class="card-lg">
+      <div class="form-group"><label class="form-label">Producto</label><select class="form-select" id="sim-prod" onchange="calcSim()">${opts}</select></div>
+      <div class="grid3" id="sim-info" style="margin-top:16px"></div>
+    </div>
+    <div class="card-lg">
+      <div class="form-group"><label class="form-label">Simular con N° de cuotas</label><input class="form-input" id="sim-cuotas" type="number" placeholder="Ej: 36" oninput="calcSim()"/></div>
+      <div class="grid2" id="sim-result"></div>
+    </div>
+    <div class="info-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Más cuotas = menor cuota mensual, pero pagas más intereses en total.</div>
+  `;
+  calcSim();
+}
+
+function calcSim() {
+  const sel = document.getElementById("sim-prod");
+  if(!sel) return;
+  const p = getProd(sel.value);
+  if(!p) return;
+  const saldo = Number(p.saldo||0), tasa = Number(p.tasaMensual||0)/100;
+  const calc = (s,t,n) => (!s||!t||!n) ? 0 : (s*t)/(1-Math.pow(1+t,-n));
+  const cActual = p.cuotasMes || calc(saldo, tasa, p.cuotas||0);
+  document.getElementById("sim-info").innerHTML = `
+    <div class="mini-box"><div class="mini-label">Saldo</div><div class="mini-value" style="color:#E6EDF3">${fmt(saldo)}</div></div>
+    <div class="mini-box"><div class="mini-label">Tasa MV</div><div class="mini-value" style="color:#8892B0">${p.tasaMensual}%</div></div>
+    <div class="mini-box"><div class="mini-label">Cuota actual</div><div class="mini-value" style="color:#E6EDF3">${fmt(cActual)}</div></div>
+  `;
+  const nInput = document.getElementById("sim-cuotas");
+  if(!nInput) return;
+  const n = Number(nInput.value);
+  if(!n){ document.getElementById("sim-result").innerHTML=""; return; }
+  const cNueva = calc(saldo, tasa, n);
+  const diff = cNueva - cActual;
+  const totalActual = cActual * (p.cuotas||0);
+  const totalNuevo = cNueva * n;
+  document.getElementById("sim-result").innerHTML = `
+    <div class="mini-box" style="border:1px solid #4FFFB033"><div class="mini-label">Nueva cuota/mes</div><div class="mini-value" style="color:#4FFFB0">${fmt(cNueva)}</div></div>
+    <div class="mini-box" style="border:1px solid ${diff<0?"#4FFFB0":"#FF5C5C"}33"><div class="mini-label">Diferencia/mes</div><div class="mini-value" style="color:${diff<0?"#4FFFB0":"#FF5C5C"}">${fmt(Math.abs(diff))}</div></div>
+    <div class="mini-box" style="border:1px solid #FFB34733"><div class="mini-label">Total actual</div><div class="mini-value" style="color:#FFB347">${fmt(totalActual)}</div></div>
+    <div class="mini-box" style="border:1px solid ${cNueva<cActual?"#FFB347":"#FF5C5C"}33"><div class="mini-label">Total nuevo</div><div class="mini-value" style="color:${cNueva<cActual?"#FFB347":"#FF5C5C"}">${fmt(totalNuevo)}</div></div>
+  `;
+}
+
+// PROD MODAL
+function openNewProd(){ editProdId=null; document.getElementById("modalProdTitle").textContent="Nuevo Producto"; clearProdForm(); document.getElementById("modalProd").classList.remove("hidden"); }
+function closeModalProd(){ document.getElementById("modalProd").classList.add("hidden"); }
+function clearProdForm(){ ["fp-nombre","fp-banco","fp-saldo","fp-tasa","fp-cupo","fp-cuotas","fp-cuotames","fp-corte","fp-pago"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";}); document.getElementById("fp-tipo").value="Tarjeta de Crédito"; toggleTipoFields(); }
+function toggleTipoFields(){ const tc=document.getElementById("fp-tipo").value==="Tarjeta de Crédito"; document.getElementById("campo-cupo").classList.toggle("hidden",!tc); document.getElementById("campo-cli").classList.toggle("hidden",tc); }
+function editProd(id){ const p=getProd(id); if(!p)return; editProdId=id; document.getElementById("modalProdTitle").textContent="Editar Producto"; document.getElementById("fp-nombre").value=p.nombre; document.getElementById("fp-banco").value=p.banco; document.getElementById("fp-tipo").value=p.tipo; document.getElementById("fp-saldo").value=p.saldo; document.getElementById("fp-tasa").value=p.tasaMensual; document.getElementById("fp-cupo").value=p.cupoTotal||""; document.getElementById("fp-cuotas").value=p.cuotas||""; document.getElementById("fp-cuotames").value=p.cuotasMes||""; document.getElementById("fp-corte").value=p.fechaCorte||""; document.getElementById("fp-pago").value=p.fechaPago||""; toggleTipoFields(); document.getElementById("modalProd").classList.remove("hidden"); }
+function saveProd(){ const nombre=document.getElementById("fp-nombre").value.trim(),banco=document.getElementById("fp-banco").value.trim(); if(!nombre||!banco)return; const p={id:editProdId||Date.now(),nombre,banco,tipo:document.getElementById("fp-tipo").value,saldo:Number(document.getElementById("fp-saldo").value)||0,cupoTotal:Number(document.getElementById("fp-cupo").value)||0,tasaMensual:Number(document.getElementById("fp-tasa").value)||0,cuotas:Number(document.getElementById("fp-cuotas").value)||0,cuotasMes:Number(document.getElementById("fp-cuotames").value)||0,fechaCorte:document.getElementById("fp-corte").value,fechaPago:document.getElementById("fp-pago").value}; if(editProdId)prods=prods.map(x=>x.id===editProdId?p:x);else prods.push(p); save(); closeModalProd(); render(); }
+function deleteProd(id){ if(!confirm("¿Eliminar este producto?"))return; prods=prods.filter(p=>p.id!==id); save(); render(); }
+
+// GASTO MODAL
+function openNewGasto(){ editGastoId=null; document.getElementById("modalGastoTitle").textContent="Nuevo Gasto"; clearGastoForm(); fillProdSelect(); document.getElementById("modalGasto").classList.remove("hidden"); }
+function closeModalGasto(){ document.getElementById("modalGasto").classList.add("hidden"); }
+function clearGastoForm(){ document.getElementById("fg-desc").value=""; document.getElementById("fg-monto").value=""; document.getElementById("fg-cuotas").value="1"; document.getElementById("fg-fecha").value=""; document.getElementById("fg-cat").value="Alimentación"; }
+function fillProdSelect(val){ const sel=document.getElementById("fg-prod"); sel.innerHTML=prods.map(p=>`<option value="${p.id}"${p.id==val?" selected":""}>${p.nombre} — ${p.banco}</option>`).join(""); }
+function editGasto(id){ const g=gastos.find(x=>x.id===id); if(!g)return; editGastoId=id; document.getElementById("modalGastoTitle").textContent="Editar Gasto"; fillProdSelect(g.productoId); document.getElementById("fg-desc").value=g.descripcion; document.getElementById("fg-monto").value=g.monto; document.getElementById("fg-cuotas").value=g.cuotas; document.getElementById("fg-fecha").value=g.fecha; document.getElementById("fg-cat").value=g.categoria; document.getElementById("modalGasto").classList.remove("hidden"); }
+function saveGasto(){ const desc=document.getElementById("fg-desc").value.trim(),monto=Number(document.getElementById("fg-monto").value),prodId=Number(document.getElementById("fg-prod").value); if(!desc||!monto||!prodId)return; const g={id:editGastoId||Date.now(),descripcion:desc,monto,productoId:prodId,cuotas:Number(document.getElementById("fg-cuotas").value)||1,categoria:document.getElementById("fg-cat").value,fecha:document.getElementById("fg-fecha").value}; if(editGastoId)gastos=gastos.map(x=>x.id===editGastoId?g:x);else gastos.push(g); save(); closeModalGasto(); render(); }
+function deleteGasto(id){ if(!confirm("¿Eliminar este gasto?"))return; gastos=gastos.filter(g=>g.id!==id); save(); render(); }
+
+// INIT
+render();
+</script>
 </body>
 </html>
